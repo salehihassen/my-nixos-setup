@@ -32,7 +32,10 @@ vim.lsp.config("ts_ls", {
   },
 })
 
-vim.lsp.enable("ts_ls")
+-- Dev machines only (portable-dev.nix installs the server).
+if vim.fn.executable("typescript-language-server") == 1 then
+  vim.lsp.enable("ts_ls")
+end
 
 -- Use Neovim's built-in completion UI rather than a completion plugin.
 vim.opt.completeopt = { "menuone", "noselect", "popup" }

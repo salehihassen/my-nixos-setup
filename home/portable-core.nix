@@ -18,7 +18,20 @@ let
     "network-diagnostics.sh"
     "list-secret-names.sh"
   ];
-  source = config.dotfiles.source;
+  # Copy only the dotfiles tree, minus ignored files, into the store, so a
+  # local checkout's secrets never land there.
+  sourceRoot = toString config.dotfiles.source;
+  source = builtins.path {
+    name = "dotfiles-source";
+    path = config.dotfiles.source;
+    filter =
+      path: type:
+      let
+        relative = lib.removePrefix "${sourceRoot}/" (toString path);
+      in
+      (relative == "dotfiles" || lib.hasPrefix "dotfiles/" relative)
+      && !(lib.elem (baseNameOf path) ignoredFiles);
+  };
   packageFiles =
     package:
     let
@@ -55,7 +68,8 @@ in
       Read-only copy of this repository, such as a pinned flake input. When
       set, Home Manager links the selected packages' files from it instead of
       running Stow on the editable checkout at dotfilesRoot. Home Manager then
-      refuses to replace an existing file it doesn't manage.
+      refuses to replace an existing file it doesn't manage, so on a home that
+      Stow already manages, run `stow -D` for these packages first.
     '';
   };
 
@@ -80,11 +94,11 @@ in
     programs.home-manager.enable = true;
     programs.direnv.enable = true;
 
-    home.file = lib.mkIf (source != null) linkedDotfiles;
+    home.file = lib.mkIf (config.dotfiles.source != null) linkedDotfiles;
 
     # Home Manager owns packages and generated integration files. Stow runs
     # afterwards and owns the editable preferences in the declared checkout.
-    home.activation.stowDotfiles = lib.mkIf (source == null) (lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    home.activation.stowDotfiles = lib.mkIf (config.dotfiles.source == null) (lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       export DOTFILES_STOW_PACKAGES=${lib.escapeShellArg (lib.concatStringsSep " " config.dotfiles.stowPackages)}
       export HOME=${lib.escapeShellArg config.home.homeDirectory}
       export PATH=${
@@ -97,7 +111,7 @@ in
     '');
 
     home.sessionVariables = {
-      DOTFILES_ROOT = if source == null then dotfilesRoot else "${source}";
+      DOTFILES_ROOT = if config.dotfiles.source == null then dotfilesRoot else sourceRoot;
       DOTFILES_STOW_PACKAGES = lib.concatStringsSep " " config.dotfiles.stowPackages;
     };
 
