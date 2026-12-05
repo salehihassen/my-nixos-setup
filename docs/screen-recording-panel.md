@@ -4,6 +4,8 @@ Noctalia's official `noctalia/screen_recorder` plugin owns recording, the
 monitor/window picker, and the recorder icon. Super+Alt+R toggles recording;
 starting opens the desktop portal picker, and stopping finalizes the video.
 Videos go to `~/Videos/Screencast/recording-YYYY-MM-DD_HH-MM-SS.mp4`, without audio.
+The recorder's post-save hook copies the absolute path as plain text for pasting
+into a file chooser or another text field.
 The official plugin remains unmodified.
 
 The local `saleh/capture-target` plugin adds a read-only label beside that icon.

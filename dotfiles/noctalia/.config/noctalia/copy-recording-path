@@ -1,0 +1,5 @@
+#!/bin/sh
+
+# GPU Screen Recorder passes the saved file path as the first argument.
+[ -f "${1:-}" ] && [ -s "$1" ] || exit 1
+exec wl-copy --type 'text/plain;charset=utf-8' -- "$1"

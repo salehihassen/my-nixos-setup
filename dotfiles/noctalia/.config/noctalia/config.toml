@@ -19,6 +19,8 @@ video_source = "portal"
 directory = "~/Videos/Screencast"
 filename_pattern = "recording-%Y-%m-%d_%H-%M-%S"
 audio_source = "none"
+# The built-in clipboard option offers only a file URI. Copy a plain path instead.
+post_save_script = "~/.config/noctalia/copy-recording-path"
 hide_inactive = false
 glyph_idle = "video-off"
 glyph_recording = "player-record"
