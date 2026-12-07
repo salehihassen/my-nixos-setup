@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs ? { },
   username ? "saleh",
   dotfilesRoot ? "/etc/nixos",
   ...
@@ -115,7 +116,7 @@ in
       DOTFILES_STOW_PACKAGES = lib.concatStringsSep " " config.dotfiles.stowPackages;
     };
 
-    home.packages = with pkgs; [
+    home.packages = (with pkgs; [
       stow
       bash-completion
       tree
@@ -129,7 +130,8 @@ in
       bind
       openssl
       wakeonlan
-    ];
+    ]) ++ lib.optional (inputs ? agent-otel)
+      (pkgs.callPackage (inputs.agent-otel + "/provisioning/nixos/agent-otel-package.nix") { });
 
     programs.neovim = {
       enable = true;

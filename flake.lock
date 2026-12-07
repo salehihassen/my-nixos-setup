@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "agent-otel": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796650386,
+        "narHash": "sha256-PdjTZgEXziGUk0FnvEPZsHllPMPfMPbK6B702WBLN/0=",
+        "owner": "salehihassen",
+        "repo": "homelab-infra",
+        "rev": "53b5b3124f3766558a70599406457dd62815fb4f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "salehihassen",
+        "repo": "homelab-infra",
+        "type": "github"
+      }
+    },
     "compose2nix": {
       "inputs": {
         "nixpkgs": [
@@ -309,6 +325,7 @@
     },
     "root": {
       "inputs": {
+        "agent-otel": "agent-otel",
         "compose2nix": "compose2nix",
         "displaylinkSrc": "displaylinkSrc",
         "helium-browser": "helium-browser",

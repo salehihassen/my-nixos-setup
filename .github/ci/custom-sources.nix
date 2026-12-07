@@ -46,6 +46,7 @@ in
 {
   downloads =
     map flakeSource [
+      "agent-otel"
       "compose2nix"
       "displaylinkSrc"
       "noctalia"
