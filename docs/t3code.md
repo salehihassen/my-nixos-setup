@@ -332,3 +332,20 @@ with a local `systemd.user.services.t3code` definition using the same
 `t3 serve --host 127.0.0.1 --port 3773 --base-dir /home/saleh/.t3 /home/saleh`
 invocation. Install `pkgs.t3code` and retain the pairing wrapper. Check release
 and state compatibility first, especially when nixpkgs packages an older version.
+
+### Shared agent telemetry client
+
+The pinned `agent-otel` input supplies the same client as homelab-provisioned
+hosts. Existing T3 and terminal launchers continue using the local capture
+settings and stock variants. To switch their transport to the shared client,
+run this as the regular user after activating the new NixOS configuration:
+
+```sh
+agent-otel configure --endpoint https://otel.<private-zone> --host-label <machine>
+agent-otel run -- agent-otel-smoke
+```
+
+The client reuses the existing writer file. For agy, run `agent-otel install`
+and open a fresh agy process. The smoke result prints a session ID to verify in
+Langfuse, Loki, and Prometheus. See the collector's agent telemetry guide for
+the per-harness acceptance checks.

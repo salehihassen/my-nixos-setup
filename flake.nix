@@ -2,6 +2,11 @@
   description = "NixOS configs";
 
   inputs = {
+    agent-otel = {
+      url = "github:salehihassen/homelab-infra/shared-agent-telemetry";
+      flake = false;
+    };
+
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # Keep the nightly source build's toolchain pinned by its packaging flake.

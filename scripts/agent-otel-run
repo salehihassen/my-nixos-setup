@@ -22,6 +22,7 @@ while IFS= read -r name; do
   esac
 done < <(compgen -e)
 
+runner=()
 if (( stock )); then
   export PI_OTEL_ENABLED=false
   export CLAUDE_CODE_ENABLE_TELEMETRY=0
@@ -39,10 +40,13 @@ else
     exit 1
   fi
   . "$config_dir/env.sh"
+  if [[ -r $config_dir/endpoint ]] && command -v agent-otel >/dev/null; then
+    runner=(agent-otel run --)
+  fi
   if [[ $1 == claude ]]; then
     shift
-    exec claude --settings "$config_dir/claude-settings.json" "$@"
+    exec "${runner[@]}" claude --settings "$config_dir/claude-settings.json" "$@"
   fi
 fi
 
-exec "$@"
+exec "${runner[@]}" "$@"
