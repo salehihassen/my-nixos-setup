@@ -3,7 +3,7 @@
 
   inputs = {
     agent-otel = {
-      url = "github:salehihassen/homelab-infra/shared-agent-telemetry";
+      url = "github:salehihassen/homelab-infra";
       flake = false;
     };
 
@@ -210,6 +210,15 @@
             nativeBuildInputs = [ pkgs.python3 pkgs.age pkgs.openssh ];
           } ''
             python3 -B -m unittest discover -s ${./scripts/router-config} -p 'test_*.py'
+            touch "$out"
+          '';
+          agent-otel-launcher-tests = pkgs.runCommand "agent-otel-launcher-tests" {
+            nativeBuildInputs = [ pkgs.bash pkgs.python3 ];
+          } ''
+            cp ${./scripts/agent-otel-run} agent-otel-run
+            cp ${./scripts/test_agent_otel_run.py} test_agent_otel_run.py
+            patchShebangs agent-otel-run
+            python3 -B test_agent_otel_run.py
             touch "$out"
           '';
           portable-core-home = (standaloneWith [ ./home/portable-core.nix ] [ ]).activationPackage;

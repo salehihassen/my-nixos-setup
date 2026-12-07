@@ -337,7 +337,10 @@ and state compatibility first, especially when nixpkgs packages an older version
 
 The pinned `agent-otel` input supplies the same client as homelab-provisioned
 hosts. Existing T3 and terminal launchers continue using the local capture
-settings and stock variants. To switch their transport to the shared client,
+settings in the local `env.sh` and Claude settings overlay, and keep the stock
+variants. On new machines, configure those files and the Codex profile as part
+of the harness setup. Keep Claude's overlay and Codex's explicit exporter URLs
+aligned with the shared collector. To switch the launcher's transport,
 run this as the regular user after activating the new NixOS configuration:
 
 ```sh

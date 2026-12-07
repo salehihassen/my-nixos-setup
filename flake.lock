@@ -3,16 +3,15 @@
     "agent-otel": {
       "flake": false,
       "locked": {
-        "lastModified": 1796649826,
-        "narHash": "sha256-6JVYUJWnBK4bXj0smdhrwupc/mh34wkuZ6hPhWZ8RyE=",
+        "lastModified": 1796650386,
+        "narHash": "sha256-PdjTZgEXziGUk0FnvEPZsHllPMPfMPbK6B702WBLN/0=",
         "owner": "salehihassen",
         "repo": "homelab-infra",
-        "rev": "1df5b454b2f42b7ffb7a130adaf71341134d33e8",
+        "rev": "53b5b3124f3766558a70599406457dd62815fb4f",
         "type": "github"
       },
       "original": {
         "owner": "salehihassen",
-        "ref": "shared-agent-telemetry",
         "repo": "homelab-infra",
         "type": "github"
       }
