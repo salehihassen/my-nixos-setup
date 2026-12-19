@@ -36,6 +36,7 @@
 
     # Browsers and communication
     discord
+    firefox
     zoom-us
 
     # Backups
@@ -85,7 +86,6 @@
     wezterm
     swaybg
     pamixer
-    pavucontrol
     gimp
     networkmanagerapplet
   ];
