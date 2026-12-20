@@ -218,6 +218,9 @@ binds {
     Mod+Ctrl+N repeat=false hotkey-overlay-title="Toggle do not disturb" {
         spawn "noctalia" "msg" "notification-dnd-toggle";
     }
+    Mod+B repeat=false hotkey-overlay-title="Toggle bar on main monitor" {
+        spawn "noctalia" "msg" "bar-toggle" "main" "DVI-I-2";
+    }
 
     Mod+Alt+R repeat=false hotkey-overlay-title="Start/stop screen recording" {
         spawn "noctalia" "msg" "plugin" "noctalia/screen_recorder:service" "all" "toggle";
