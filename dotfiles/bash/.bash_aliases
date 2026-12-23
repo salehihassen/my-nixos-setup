@@ -106,7 +106,7 @@ codex-stock() {
   agent-otel-run --stock codex --dangerously-bypass-approvals-and-sandbox "$@"
 }
 claude() {
-  agent-otel-run claude "$@"
+  "${DOTFILES_ROOT:-/etc/nixos}/scripts/t3-claude-proxy" "$@"
 }
 claude-stock() {
   agent-otel-run --stock claude "$@"

@@ -144,7 +144,8 @@
       "wheel" # Enable 'sudo' for the user
       "networkmanager" # Network mgmt
       "docker" # Enable docker containers
-    ]; 
+      "dialout" # Serial ports (/dev/ttyACM*, /dev/ttyUSB*) for flashing boards
+    ];
     packages = with pkgs; [
       tree
     ];

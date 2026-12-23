@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import unittest
 
 
@@ -21,6 +22,14 @@ class ClaudeProxyLauncherTest(unittest.TestCase):
                 'export ANTHROPIC_DEFAULT_HAIKU_MODEL=claude-pro/claude-haiku-4-5-20251001\n'
                 'export UNRELATED_PRIVATE_VALUE=must-not-leak\n'
             )
+            cache = root / ".cache/claude-proxy/inventory.json"
+            cache.parent.mkdir(parents=True)
+            cache.write_text(json.dumps({
+                "url": "https://proxy.invalid/v1/models", "prefix": "claude-pro/",
+                "fetched_at": time.time(), "models": ["claude-pro/" + model for model in (
+                    "claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-5-5",
+                    "claude-sonnet-5-6", "claude-haiku-5-5", "claude-haiku-4-5-20251001")],
+            }))
             (config / "credentials").write_text("fixture:credential")
             (config / "env.sh").write_text(
                 'export OTEL_EXPORTER_OTLP_ENDPOINT=https://collector.invalid\n'
@@ -34,7 +43,7 @@ class ClaudeProxyLauncherTest(unittest.TestCase):
                 'print(json.dumps({"args":sys.argv[1:],"env":dict(os.environ)}))\n'
             )
             binary.chmod(0o700)
-            env = dict(os.environ, HOME=str(root), XDG_CONFIG_HOME=str(root / ".config"),
+            env = dict({k:v for k,v in os.environ.items() if not k.startswith("ANTHROPIC_") and k not in ("XDG_CACHE_HOME", "CLAUDE_PROXY_NAMESPACE")}, HOME=str(root), XDG_CONFIG_HOME=str(root / ".config"),
                        PATH=f"{root}:{os.environ['PATH']}",
                        OTEL_EXPORTER_OTLP_LOGS_ENDPOINT="https://stale.invalid")
             cases = [
@@ -43,7 +52,7 @@ class ClaudeProxyLauncherTest(unittest.TestCase):
                 (["--model", "claude-pro/claude-opus-5-5"], ["--model", "claude-pro/claude-opus-5-5"]),
                 (["--fallback-model", "claude-haiku-5-5"], ["--fallback-model", "claude-pro/claude-haiku-5-5"]),
                 (["--model", "claude-haiku-4-5"], ["--model", "claude-pro/claude-haiku-4-5-20251001"]),
-                (["--model", "opus"], ["--model", "opus"]),
+                (["--model", "opus"], ["--model", "claude-pro/claude-opus-5-6"]),
                 (["--version"], ["--version"]),
             ]
             for supplied, expected in cases:
