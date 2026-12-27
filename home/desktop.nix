@@ -58,7 +58,7 @@
       slurp
       grim
       wlrctl
-      drawio
+      # drawio
       qbittorrent
       remmina
       freerdp
