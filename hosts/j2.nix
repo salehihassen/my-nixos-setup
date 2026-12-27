@@ -151,6 +151,7 @@
   services.fstrim.enable = true;
 
   # POWER =====================================================
+  services.logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
   services.power-profiles-daemon.enable = true;
   powerManagement.enable = true;
   services.upower.enable = true;
