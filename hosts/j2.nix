@@ -1,5 +1,15 @@
 { config, lib, pkgs, inputs, username, ... }:
 # Unique setup for j2 laptop
+let
+  lidClosedOnBattery = pkgs.writeShellScript "lid-closed-on-battery" ''
+    ${pkgs.gnugrep}/bin/grep -q closed /proc/acpi/button/lid/*/state &&
+      ! ${config.systemd.package}/bin/systemd-ac-power
+  '';
+  lidSleepCheck = pkgs.writeShellScript "lid-sleep-check" ''
+    if ${lidClosedOnBattery}; then action=start; else action=stop; fi
+    ${config.systemd.package}/bin/systemctl --no-block "$action" lid-sleep.service
+  '';
+in
 {
   imports = [
     ./j2-hardware.nix
@@ -152,7 +162,33 @@
   services.fstrim.enable = true;
 
   # POWER =====================================================
-  services.logind.settings.Login.HandleLidSwitchExternalPower = "ignore";
+  # Lid closed: stay awake on external power. On battery, keep SSH and agents
+  # running for 30 minutes, then suspend, and hibernate 30 minutes after that.
+  # Opening the lid or plugging in cancels the countdown.
+  services.logind.settings.Login = {
+    HandleLidSwitchExternalPower = "ignore";
+    HandleLidSwitch = "ignore";
+  };
+  systemd.sleep.settings.Sleep = {
+    HibernateDelaySec = "30min";
+    HibernateOnACPower = false;
+  };
+  services.acpid = {
+    enable = true;
+    lidEventCommands = "${lidSleepCheck}";
+    acEventCommands = "${lidSleepCheck}";
+  };
+  powerManagement.resumeCommands = "${lidSleepCheck}";
+  systemd.services.lid-sleep = {
+    description = "Sleep after 30 minutes with the lid closed on battery";
+    serviceConfig.ExecStart = pkgs.writeShellScript "lid-sleep" ''
+      ${pkgs.coreutils}/bin/sleep 30m
+      # Recheck in case an event was missed. -i overrides T3 Code's sleep block.
+      if ${lidClosedOnBattery}; then
+        ${config.systemd.package}/bin/systemctl suspend-then-hibernate -i
+      fi
+    '';
+  };
   services.power-profiles-daemon.enable = true;
   powerManagement.enable = true;
   services.upower.enable = true;
