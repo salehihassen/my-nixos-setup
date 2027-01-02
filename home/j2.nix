@@ -40,6 +40,7 @@
     zoom-us
 
     # Backups
+    backblaze-b2
     borgbackup
 
     # Cloud CLIs
